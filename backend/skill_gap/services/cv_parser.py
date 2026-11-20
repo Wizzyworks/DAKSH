@@ -16,6 +16,7 @@ class CVParserService:
         Supports: .pdf, .docx, .txt
         """
         file_name = getattr(file_obj, 'name', '').lower()
+        content_type = getattr(file_obj, 'content_type', '').lower()
 
         # Read binary content into in-memory buffer
         if hasattr(file_obj, 'read'):
@@ -26,11 +27,27 @@ class CVParserService:
         else:
             content_bytes = file_obj
 
+        if not content_bytes:
+            return ""
+
         buffer = io.BytesIO(content_bytes)
 
-        if file_name.endswith('.pdf'):
+        # Detect PDF by extension, mime type, or binary magic header (%PDF-)
+        is_pdf = (
+            file_name.endswith('.pdf')
+            or 'pdf' in content_type
+            or content_bytes.startswith(b'%PDF-')
+        )
+        # Detect DOCX by extension or OpenXML zip signature
+        is_docx = (
+            file_name.endswith('.docx')
+            or 'wordprocessingml' in content_type
+            or (content_bytes.startswith(b'PK\x03\x04') and not is_pdf)
+        )
+
+        if is_pdf:
             return CVParserService._extract_from_pdf(buffer)
-        elif file_name.endswith('.docx'):
+        elif is_docx:
             return CVParserService._extract_from_docx(buffer)
         else:
             # Default fallback: plain text UTF-8 / Latin-1
@@ -44,6 +61,13 @@ class CVParserService:
         text_parts = []
         try:
             reader = PdfReader(buffer)
+            # Handle encrypted PDFs with blank or empty passwords
+            if getattr(reader, 'is_encrypted', False):
+                try:
+                    reader.decrypt('')
+                except Exception:
+                    pass
+
             for page_num, page in enumerate(reader.pages):
                 page_text = page.extract_text()
                 if page_text:

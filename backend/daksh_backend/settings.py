@@ -81,6 +81,19 @@ else:
         "http://127.0.0.1:5173",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        "http://192.168.106.1:5173",
+        "http://10.0.116.122:5173",
+    ]
+
+# During development, allow all origins and IP regexes so LAN/IP testing never fails
+if DEBUG:
+    CORS_ALLOW_ALL_ORIGINS = True
+    CORS_ALLOWED_ORIGIN_REGEXES = [
+        r"^http://localhost(:\d+)?$",
+        r"^http://127\.0\.0\.1(:\d+)?$",
+        r"^http://192\.168\.\d{1,3}\.\d{1,3}(:\d+)?$",
+        r"^http://10\.\d{1,3}\.\d{1,3}\.\d{1,3}(:\d+)?$",
+        r"^http://172\.(1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}(:\d+)?$",
     ]
 
 CORS_ALLOW_CREDENTIALS = True
@@ -96,6 +109,19 @@ CORS_ALLOW_HEADERS = [
     'x-requested-with',
     'x-test-user-id',
 ]
+
+# CSRF Trusted Origins (mirrors CORS origins for secure state-changing requests)
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://192.168.106.1:5173",
+    "http://10.0.116.122:5173",
+]
+for origin in CORS_ALLOWED_ORIGINS:
+    if (origin.startswith("http://") or origin.startswith("https://")) and origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(origin)
 
 # Database Configuration (Defaults to SQLite for local development, switches to PostgreSQL if enabled)
 use_sqlite_str = os.getenv('USE_SQLITE', '')
@@ -157,6 +183,8 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PARSER_CLASSES": [
         "rest_framework.parsers.JSONParser",
+        "rest_framework.parsers.MultiPartParser",
+        "rest_framework.parsers.FormParser",
     ],
 }
 

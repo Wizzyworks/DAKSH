@@ -6,18 +6,86 @@
  * - VITE_BACKEND_URL: Root for Django media & static file assets (e.g. http://localhost:8000)
  */
 
-const rawApiUrl =
-  import.meta.env.VITE_API_BASE_URL ||
-  import.meta.env.VITE_API_URL ||
-  'http://localhost:8000/api'
+/**
+ * Resolves base API URL safely:
+ * 1. Supports single URL from VITE_API_BASE_URL.
+ * 2. Supports comma-separated URLs in .env, picking the one matching the current browser hostname.
+ * 3. Dynamically adapts when accessed over LAN IP (e.g. 192.168.x.x) so mobile / multi-device testing works.
+ */
+function resolveApiUrl() {
+  const envUrl =
+    (typeof import.meta !== 'undefined' && import.meta.env
+      ? import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL
+      : '') || ''
 
-const rawBackendUrl =
-  import.meta.env.VITE_BACKEND_URL ||
-  'http://localhost:8000'
+  if (envUrl && envUrl.includes(',')) {
+    const urls = envUrl.split(',').map((u) => u.trim()).filter(Boolean)
+    if (typeof window !== 'undefined' && window.location?.hostname) {
+      const currentHost = window.location.hostname
+      const matched = urls.find((u) => u.includes(currentHost))
+      if (matched) return matched.replace(/\/+$/, '')
+    }
+    return urls[0].replace(/\/+$/, '')
+  }
 
-// Normalize paths by stripping trailing slashes
-export const API_BASE_URL = rawApiUrl.replace(/\/+$/, '')
-export const BACKEND_URL = rawBackendUrl.replace(/\/+$/, '')
+  if (envUrl) {
+    let url = envUrl.trim().replace(/\/+$/, '')
+    if (
+      typeof window !== 'undefined' &&
+      window.location?.hostname &&
+      window.location.hostname !== 'localhost' &&
+      window.location.hostname !== '127.0.0.1' &&
+      (url.includes('localhost') || url.includes('127.0.0.1'))
+    ) {
+      url = url.replace(/localhost|127\.0\.0\.1/, window.location.hostname)
+    }
+    return url
+  }
+
+  if (typeof window !== 'undefined' && window.location?.hostname) {
+    return `http://${window.location.hostname}:8000/api`
+  }
+  return 'http://localhost:8000/api'
+}
+
+function resolveBackendUrl() {
+  const envUrl =
+    (typeof import.meta !== 'undefined' && import.meta.env
+      ? import.meta.env.VITE_BACKEND_URL
+      : '') || ''
+
+  if (envUrl && envUrl.includes(',')) {
+    const urls = envUrl.split(',').map((u) => u.trim()).filter(Boolean)
+    if (typeof window !== 'undefined' && window.location?.hostname) {
+      const currentHost = window.location.hostname
+      const matched = urls.find((u) => u.includes(currentHost))
+      if (matched) return matched.replace(/\/+$/, '')
+    }
+    return urls[0].replace(/\/+$/, '')
+  }
+
+  if (envUrl) {
+    let url = envUrl.trim().replace(/\/+$/, '')
+    if (
+      typeof window !== 'undefined' &&
+      window.location?.hostname &&
+      window.location.hostname !== 'localhost' &&
+      window.location.hostname !== '127.0.0.1' &&
+      (url.includes('localhost') || url.includes('127.0.0.1'))
+    ) {
+      url = url.replace(/localhost|127\.0\.0\.1/, window.location.hostname)
+    }
+    return url
+  }
+
+  if (typeof window !== 'undefined' && window.location?.hostname) {
+    return `http://${window.location.hostname}:8000`
+  }
+  return 'http://localhost:8000'
+}
+
+export const API_BASE_URL = resolveApiUrl()
+export const BACKEND_URL = resolveBackendUrl()
 
 // Sub-service roots
 export const AUTH_API_URL = `${API_BASE_URL}/auth`

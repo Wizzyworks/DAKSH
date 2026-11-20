@@ -1,5 +1,6 @@
 from rest_framework import views, status, permissions
 from rest_framework.response import Response
+from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from django.contrib.auth import get_user_model
 from .models import JobRoleTaxonomy, SkillGapReport, TargetJobDescription
 from .serializers import JobRoleTaxonomySerializer, SkillGapReportSerializer
@@ -62,6 +63,7 @@ class ResumeParseView(views.APIView):
     Parses an uploaded CV (.pdf, .docx) or raw text and extracts structured skills via Groq LLM.
     """
     permission_classes = [permissions.AllowAny]
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def post(self, request):
         uploaded_file = request.FILES.get('resume')
@@ -73,6 +75,14 @@ class ResumeParseView(views.APIView):
             resume_text = raw_text
         else:
             return Response({'error': 'Please provide either a resume file or raw_text string.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        if not resume_text or not str(resume_text).strip():
+            return Response({
+                'error': 'Could not extract readable text from the uploaded file. Please verify that the PDF contains selectable text (not an image scan) and is not password-protected.'
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        if str(resume_text).startswith('Error extracting'):
+            return Response({'error': resume_text}, status=status.HTTP_400_BAD_REQUEST)
 
         extractor = AIExtractorService()
         parsed_data = extractor.extract_resume_entities(resume_text)
