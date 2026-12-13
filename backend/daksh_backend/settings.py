@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     # Daksh Apps
     'accounts',
     'skill_gap',
+    'setu_ai',
 ]
 
 AUTH_USER_MODEL = 'accounts.User'
@@ -164,9 +165,11 @@ REST_FRAMEWORK = {
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
-# LLM API Configuration for AI Inference (Supports xAI Grok, Groq, and OpenAI)
+# LLM API Configuration for AI Inference (Supports xAI Grok, Groq, OpenAI, and Google Gemini)
 GROQ_API_KEY = os.getenv('GROQ_API_KEY', '')
 GROQ_MODEL = os.getenv('GROQ_MODEL', 'llama-3.3-70b-versatile')
 XAI_API_KEY = os.getenv('XAI_API_KEY', '')
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '')
 LLM_BASE_URL = os.getenv('LLM_BASE_URL', '')
+GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')
+GEMINI_MODEL = os.getenv('GEMINI_MODEL', 'gemini-3.5-flash-lite')

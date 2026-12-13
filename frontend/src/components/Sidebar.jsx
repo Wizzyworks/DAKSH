@@ -49,7 +49,12 @@ export default function Sidebar({
     }
   })()
 
-  const firstName = profileData.first_name || user?.name || 'Candidate'
+  const firstName =
+    user?.name ||
+    user?.profile?.full_name ||
+    user?.profile?.first_name ||
+    profileData.first_name ||
+    'Candidate'
   const targetRole = profileData.targeted_role || 'Candidate Persona'
 
   const sidebarContent = (
@@ -229,7 +234,7 @@ export default function Sidebar({
               justifyContent: 'center',
               fontSize: '13px',
               fontWeight: 800,
-              color: '#FFFFFF',
+              color: 'var(--bg)',
               flexShrink: 0,
             }}
           >

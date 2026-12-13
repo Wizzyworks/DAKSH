@@ -66,9 +66,19 @@ export default function DashboardPage() {
           />
         )
       case 'home':
-        return <HomeView onNavigateToActive={() => handleSelectTab('skill-gap')} />
+        return (
+          <HomeView
+            onNavigateToActive={() => handleSelectTab('skill-gap')}
+            onNavigateToLearning={() => handleSelectTab('learning-roadmap')}
+          />
+        )
       case 'learning-roadmap':
-        return <LearningRoadmapView onNavigateToActive={() => handleSelectTab('skill-gap')} />
+        return (
+          <LearningRoadmapView
+            onNavigateToActive={() => handleSelectTab('skill-gap')}
+            onNavigateToHome={() => handleSelectTab('home')}
+          />
+        )
       case 'setu-ai':
         return <SetuAiView onNavigateToActive={() => handleSelectTab('skill-gap')} />
       case 'interview-room':

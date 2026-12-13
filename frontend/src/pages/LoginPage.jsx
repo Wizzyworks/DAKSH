@@ -36,7 +36,7 @@ export default function LoginPage() {
     setLoading(true)
     try {
       await login(email, password)
-      navigate('/dashboard')
+      navigate('/dashboard', { replace: true })
     } catch (err) {
       // Extract DRF field errors or non_field_errors
       const msg =

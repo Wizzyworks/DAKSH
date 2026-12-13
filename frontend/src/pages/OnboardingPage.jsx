@@ -10,7 +10,6 @@ import Button from '../components/Button'
 import ONBOARDING_SCHEMA from '../data/onboardingSchema'
 import ThemeToggle from '../components/ThemeToggle'
 import CalibrationModal from '../components/CalibrationModal'
-import { authApi } from '../services/authApi'
 
 const STORAGE_KEY = 'daksh-onboarding-data-v4'
 

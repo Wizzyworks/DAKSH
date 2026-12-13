@@ -58,7 +58,16 @@ export default function SignupPage() {
       })
       navigate('/onboarding', { replace: true })
     } catch (err) {
-      const msg = err.email?.[0] || err.password?.[0] || err.detail || 'Registration failed.'
+      const msg =
+        err.data?.email?.[0] ||
+        err.data?.password?.[0] ||
+        err.data?.confirm_password?.[0] ||
+        err.data?.detail ||
+        err.email?.[0] ||
+        err.password?.[0] ||
+        err.detail ||
+        err.message ||
+        'Registration failed.'
       setFormError(msg)
     } finally {
       setLoading(false)

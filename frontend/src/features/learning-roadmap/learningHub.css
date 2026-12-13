@@ -1,0 +1,129 @@
+/* Scoped tokens & utilities for Learning Hub matching DAKSH light & obsidian black/white dark theme */
+
+.learning-hub-content-container {
+  --surface-card: var(--surface);
+  --accent: var(--primary);
+  --on-acc: #FFFFFF;
+  --success: #10B981;
+  --success-dim: rgba(16, 185, 129, 0.12);
+  --error: #EF4444;
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --border-accent: rgba(37, 99, 235, 0.35);
+  --shadow-glass: var(--shadow-md);
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Serpentine Canvas Tokens (Light Mode) */
+  --lh-canvas-bg: #F8FAFC;
+  --lh-dot-color: rgba(15, 23, 42, 0.08);
+  --lh-pill-bg: #FFFFFF;
+  --lh-card-bg: #FFFFFF;
+  --lh-node-bg: #FFFFFF;
+  --lh-node-border: rgba(15, 23, 42, 0.14);
+  --lh-node-completed-bg: #ECFDF5;
+  --lh-node-active-bg: #EFF6FF;
+  --lh-node-boss-bg: #FFFBEB;
+  --lh-connector-muted: rgba(15, 23, 42, 0.16);
+  --lh-connector-active: #0F172A;
+  --lh-bypass: #0891B2;
+  --lh-watermark: rgba(15, 23, 42, 0.25);
+}
+
+.dark .learning-hub-content-container {
+  --surface-card: #0A0A0D;
+  --accent: #FFFFFF;
+  --on-acc: #000000;
+  --success: #10B981;
+  --success-dim: rgba(16, 185, 129, 0.14);
+  --error: #F87171;
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-accent: rgba(255, 255, 255, 0.28);
+  --shadow-glass: 0 24px 48px rgba(0, 0, 0, 0.9);
+
+  /* Serpentine Canvas Tokens (Obsidian Black & White Dark Mode) */
+  --lh-canvas-bg: #07070A;
+  --lh-dot-color: rgba(255, 255, 255, 0.065);
+  --lh-pill-bg: #0E0E12;
+  --lh-card-bg: #0A0A0D;
+  --lh-node-bg: #0E0E13;
+  --lh-node-border: rgba(255, 255, 255, 0.12);
+  --lh-node-completed-bg: #091812;
+  --lh-node-active-bg: #121218;
+  --lh-node-boss-bg: #12100B;
+  --lh-connector-muted: rgba(255, 255, 255, 0.16);
+  --lh-connector-active: #FFFFFF;
+  --lh-bypass: #67E8F9;
+  --lh-watermark: rgba(255, 255, 255, 0.2);
+}
+
+.lh-obsidian-card {
+  background-color: var(--lh-card-bg);
+  border: 1px solid var(--border);
+}
+
+.lh-obsidian-pill {
+  background-color: var(--lh-pill-bg);
+  border: 1px solid var(--border);
+}
+
+.lh-dot-grid-bg {
+  background-color: var(--lh-canvas-bg);
+  background-image: radial-gradient(var(--lh-dot-color) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.lh-classroom-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .lh-classroom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes lh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes lh-dash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes lh-pulse {
+  from {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes lh-active-halo {
+  0%, 100% {
+    box-shadow: 0 0 0 0 var(--primary-glow), 0 0 22px var(--primary-glow);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(255, 255, 255, 0), 0 0 28px var(--primary-glow);
+  }
+}
+
+.lh-node-active-pulse {
+  animation: lh-active-halo 2.4s ease-in-out infinite;
+}
+
+.lh-node-boss-glow {
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.12), 0 0 22px rgba(245, 158, 11, 0.16);
+}
+
+.lh-animate-dash {
+  animation: lh-dash 1.25s linear infinite;
+}

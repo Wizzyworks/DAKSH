@@ -10,13 +10,11 @@ import { PRESET_ROLES, ADAPTIVE_QUESTION_POOL } from './skillGapData'
 import { skillGapApi } from '../../services/skillGapApi'
 
 export default function SkillGapWorkspace({ profileData = {}, onNavigateToRoadmap }) {
-  const hasOnboardingResume = Boolean(profileData.resume?.name)
-
   // Wizard Step Navigation State (1 to 5)
   const [currentStep, setCurrentStep] = useState(1)
 
   // Step 1: Resume Intake & Extracted Skills State
-  const [resumeSource, setResumeSource] = useState(hasOnboardingResume ? 'existing' : 'custom')
+  const [resumeSource, setResumeSource] = useState('custom')
   const [customResumeFile, setCustomResumeFile] = useState(null)
   const [extractedSkills, setExtractedSkills] = useState([])
 

@@ -22,6 +22,7 @@ export const BACKEND_URL = rawBackendUrl.replace(/\/+$/, '')
 // Sub-service roots
 export const AUTH_API_URL = `${API_BASE_URL}/auth`
 export const SKILL_GAP_API_URL = `${API_BASE_URL}/skill-gap`
+export const SETU_AI_API_URL = `${API_BASE_URL}/setu-ai`
 
 // Explicit route endpoints
 export const API_ENDPOINTS = {
@@ -44,6 +45,12 @@ export const API_ENDPOINTS = {
     analyzeBenchmark: `${SKILL_GAP_API_URL}/analyze-benchmark/`,
     generateDiagnostic: `${SKILL_GAP_API_URL}/generate-diagnostic/`,
     calibrateDiagnostic: `${SKILL_GAP_API_URL}/calibrate-diagnostic/`,
+  },
+  setuAi: {
+    threads: `${SETU_AI_API_URL}/threads/`,
+    threadDetail: (id) => `${SETU_AI_API_URL}/threads/${id}/`,
+    chat: `${SETU_AI_API_URL}/chat/`,
+    messageAction: (id) => `${SETU_AI_API_URL}/messages/${id}/`,
   },
 }
 

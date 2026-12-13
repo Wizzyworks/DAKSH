@@ -25,6 +25,8 @@ export function AuthProvider({ children }) {
     }
   })
 
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('daksh_access_token')))
+
   // Hydrate user profile from backend on app load if token exists
   useEffect(() => {
     const token = localStorage.getItem('daksh_access_token')
@@ -42,52 +44,88 @@ export function AuthProvider({ children }) {
         .catch((err) => {
           console.warn('Backend user profile hydration note:', err.message)
         })
+        .finally(() => {
+          setLoading(false)
+        })
+    } else {
+      setLoading(false)
     }
   }, [])
 
   const login = async (email, password) => {
     if (!email || !password) throw new Error('Invalid credentials')
 
+    const normalizedEmail = email.trim().toLowerCase()
+    const savedCustomName = localStorage.getItem(`daksh_display_name_${normalizedEmail}`)
+
     try {
       const res = await authApi.login(email, password)
-      const activeUser = res.user || {
-        id: 'u_' + btoa(email.toLowerCase()).replace(/[^a-zA-Z0-9]/g, '').slice(0, 12),
-        email,
+      const baseUser = res.user || {
+        id: 'u_' + btoa(normalizedEmail).replace(/[^a-zA-Z0-9]/g, '').slice(0, 12),
+        email: normalizedEmail,
         name: email.split('@')[0],
       }
+      const resolvedName =
+        savedCustomName ||
+        baseUser.profile?.full_name ||
+        baseUser.profile?.first_name ||
+        baseUser.name ||
+        email.split('@')[0]
+      const activeUser = {
+        ...baseUser,
+        name: resolvedName,
+        profile: {
+          ...(baseUser.profile || {}),
+          first_name: savedCustomName || baseUser.profile?.first_name || resolvedName,
+          full_name: savedCustomName || baseUser.profile?.full_name || resolvedName,
+        },
+      }
       setUser(activeUser)
-      const isComplete = Boolean(
-        activeUser.profile?.is_onboarded ||
-        localStorage.getItem(`daksh-onboarding-${activeUser.id}`) === 'true'
-      )
-      setOnboardingComplete(isComplete)
+      localStorage.setItem('daksh-user', JSON.stringify(activeUser))
+      localStorage.setItem(`daksh-onboarding-${activeUser.id}`, 'true')
+      setOnboardingComplete(true)
       return activeUser
     } catch (err) {
       if (err.isNetworkError) {
         console.warn('Backend unavailable, falling back to local demo session:', err.message)
-        const userId = 'u_' + btoa(email.toLowerCase()).replace(/[^a-zA-Z0-9]/g, '').slice(0, 12)
-        const activeUser = { id: userId, email, name: email.split('@')[0] }
+        const userId = 'u_' + btoa(normalizedEmail).replace(/[^a-zA-Z0-9]/g, '').slice(0, 12)
+        const resolvedName = savedCustomName || email.split('@')[0]
+        const activeUser = {
+          id: userId,
+          email: normalizedEmail,
+          name: resolvedName,
+          profile: { first_name: resolvedName, full_name: resolvedName },
+        }
         setUser(activeUser)
         localStorage.setItem('daksh-user', JSON.stringify(activeUser))
-        const isComplete = localStorage.getItem(`daksh-onboarding-${userId}`) === 'true'
-        setOnboardingComplete(isComplete)
+        localStorage.setItem(`daksh-onboarding-${userId}`, 'true')
+        setOnboardingComplete(true)
         return activeUser
       }
       throw err
     }
   }
 
-  const signup = async (email, password, extraData = {}) => {
-    if (!email || !password) throw new Error('Please fill all fields')
+  const signup = async (emailOrPayload, passwordArg, extraData = {}) => {
+    const isObj = emailOrPayload && typeof emailOrPayload === 'object'
+    const email = isObj ? emailOrPayload.email : emailOrPayload
+    const password = isObj ? emailOrPayload.password : passwordArg
+    const confirmPassword = isObj ? emailOrPayload.confirm_password : (extraData.confirm_password || password)
+    const firstName =
+      (isObj ? (emailOrPayload.first_name || emailOrPayload.firstName) : (extraData.first_name || extraData.firstName)) ||
+      (typeof email === 'string' && email.includes('@') ? email.split('@')[0] : '') ||
+      'Candidate'
+    const lastName =
+      (isObj ? (emailOrPayload.last_name || emailOrPayload.lastName) : (extraData.last_name || extraData.lastName)) ||
+      'User'
 
-    const firstName = extraData.firstName || email.split('@')[0] || 'Candidate'
-    const lastName = extraData.lastName || 'User'
+    if (!email || !password) throw new Error('Please fill all fields')
 
     try {
       const res = await authApi.register({
         email,
         password,
-        confirm_password: password,
+        confirm_password: confirmPassword || password,
         first_name: firstName,
         last_name: lastName,
       })
@@ -134,6 +172,39 @@ export function AuthProvider({ children }) {
       setOnboardingComplete(true)
     }
   }
+  const updateDisplayName = (newName) => {
+    const trimmed = String(newName || '').trim()
+    if (!trimmed) return
+
+    setUser((prev) => {
+      if (!prev) return prev
+      const updated = {
+        ...prev,
+        name: trimmed,
+        profile: {
+          ...(prev.profile || {}),
+          first_name: trimmed,
+          full_name: trimmed,
+        },
+      }
+      try {
+        localStorage.setItem('daksh-user', JSON.stringify(updated))
+        if (prev.email) {
+          localStorage.setItem(`daksh_display_name_${prev.email.trim().toLowerCase()}`, trimmed)
+        }
+        const onboardingRaw = localStorage.getItem('daksh-onboarding-data-v4')
+        if (onboardingRaw) {
+          const parsedOnboarding = JSON.parse(onboardingRaw)
+          parsedOnboarding.first_name = trimmed
+          localStorage.setItem('daksh-onboarding-data-v4', JSON.stringify(parsedOnboarding))
+        }
+      } catch (e) {
+        console.warn('Failed to persist display name:', e)
+      }
+      return updated
+    })
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -144,6 +215,7 @@ export function AuthProvider({ children }) {
         signup,
         logout,
         completeOnboarding,
+        updateDisplayName,
       }}
     >
       {!loading && children}

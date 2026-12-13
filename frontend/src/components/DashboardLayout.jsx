@@ -9,11 +9,14 @@ export default function DashboardLayout({ activeTab, onSelectTab, children }) {
   const { user } = useAuth()
   const [isCollapsed, setIsCollapsed] = useState(false)
   const [isMobileOpen, setIsMobileOpen] = useState(false)
+  const isFullBleed = activeTab === 'setu-ai'
 
   return (
     <div
       style={{
         minHeight: '100vh',
+        height: isFullBleed ? '100vh' : undefined,
+        overflow: isFullBleed ? 'hidden' : undefined,
         display: 'flex',
         background: 'var(--bg)',
         backgroundImage: 'var(--bg-gradient)',
@@ -32,7 +35,7 @@ export default function DashboardLayout({ activeTab, onSelectTab, children }) {
       />
 
       {/* 2. Right Main Workspace Viewport */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
         
         {/* Mobile Top Header (Hidden on Desktop) */}
         <div
@@ -83,7 +86,16 @@ export default function DashboardLayout({ activeTab, onSelectTab, children }) {
         </div>
 
         {/* Dynamic Page Content */}
-        <main style={{ flex: 1, padding: '32px 28px 80px', overflowY: 'auto' }}>
+        <main
+          style={{
+            flex: 1,
+            padding: isFullBleed ? 0 : '32px 28px 80px',
+            overflowY: isFullBleed ? 'hidden' : 'auto',
+            display: isFullBleed ? 'flex' : undefined,
+            flexDirection: isFullBleed ? 'column' : undefined,
+            minHeight: isFullBleed ? 0 : undefined,
+          }}
+        >
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
@@ -91,6 +103,11 @@ export default function DashboardLayout({ activeTab, onSelectTab, children }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.25, ease: 'easeOut' }}
+              style={
+                isFullBleed
+                  ? { flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, height: '100%' }
+                  : undefined
+              }
             >
               {children}
             </motion.div>
